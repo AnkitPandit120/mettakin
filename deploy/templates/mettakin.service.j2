@@ -8,7 +8,7 @@ Group=mettakin
 WorkingDirectory={{ app_dir }}
 EnvironmentFile=/etc/mettakin/env
 # No access log: URLs can carry titles of members-only experiences.
-ExecStart={{ app_dir }}/.venv/bin/gunicorn mettakin.wsgi --workers 3 --bind unix:/run/mettakin/gunicorn.sock
+ExecStart={{ app_dir }}/.venv/bin/gunicorn mettakin.wsgi --workers 3 --bind unix:/run/mettakin/gunicorn.sock --no-control-socket
 RuntimeDirectory=mettakin
 Restart=on-failure
 NoNewPrivileges=true
