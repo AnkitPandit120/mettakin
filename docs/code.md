@@ -61,6 +61,7 @@ Every dependency is code we didn't write, can't fully see, and have to keep upda
 A page can check visibility correctly while something next to it leaks. Every one of these applies the same visibility filter as the page itself, inside the query, before anything is counted or shown:
 
 - Counts and totals ("3 experiences" when a visitor can open 2), resonance counts, tag pages.
+- Titles and links of other experiences, like the one an answer responds to.
 - Search, suggestions and autocomplete.
 - Sitemaps, feeds, `robots`-visible pages, and the read-only MCP server at `/mcp`.
 - Error pages. "Not found" and "not allowed" look the same to a visitor, so a URL can't confirm that something exists.
