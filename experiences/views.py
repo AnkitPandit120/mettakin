@@ -57,8 +57,10 @@ def experience(request, pk, slug):
     resonated = (
         request.user.is_authenticated and shown.resonances.filter(member=request.user).exists()
     )
+    visible = Experience.objects.visible_to(request.user)
     context = {
         "experience": shown,
+        "parent": visible.filter(pk=shown.in_response_to_id).first(),
         "responses": Experience.objects.listed(request.user).filter(in_response_to=shown),
         "resonance_count": shown.resonances.count(),
         "resonated": resonated,

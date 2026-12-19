@@ -10,8 +10,8 @@
   <article class="panel">
     <div class="story">
       <a class="crumb" href="{% url 'home' %}">{% include "_i.html" with name="back" %}stories</a>
-      {% if experience.in_response_to %}
-        <p class="meta"><span>{% include "_i.html" with name="chat" %}answering <a href="{{ experience.in_response_to.get_absolute_url }}">{{ experience.in_response_to.title }}</a></span></p>
+      {% if parent %}
+        <p class="meta"><span>{% include "_i.html" with name="chat" %}answering <a href="{{ parent.get_absolute_url }}">{{ parent.title }}</a></span></p>
       {% endif %}
       <h1>{{ experience.title }}</h1>
       <div class="meta">

@@ -46,6 +46,16 @@ class VisibilityTests(TestCase):
         self.assertNotContains(response, "Test public")
         self.assertNotContains(response, "Test community")
 
+    def test_an_answer_names_its_parent_only_to_those_who_can_read_it(self):
+        answer = experience(member("answerer"), in_response_to=self.community, title="Test answer")
+        url = answer.get_absolute_url()
+        self.assertNotContains(self.client.get(url), self.community.get_absolute_url())
+        self.assertNotContains(self.client.get(url), "Test community")
+        self.client.force_login(member("reader"))
+        self.assertContains(self.client.get(url), "Test community")
+        self.author.withdraw_consent()
+        self.assertNotContains(self.client.get(url), "Test community")
+
     def test_wrong_slug_redirects_to_the_right_address(self):
         url = reverse("experience", args=[self.public.pk, "old-title"])
         response = self.client.get(url)
