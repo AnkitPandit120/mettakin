@@ -18,25 +18,31 @@ We're laying the foundation. Much will change, and every change is recorded with
 | [Design](docs/design.md) | How Mettakin looks and feels |
 | [Distribution](docs/distribution.md) | How Mettakin reaches people on its own |
 | [Decisions](docs/decisions.md) | What's settled, and why |
-| [Open questions](docs/open-questions.md) | What's not figured out yet. The best place to start |
+| [Open questions](docs/open-questions.md) | What's not figured out yet |
 | [Accounts](docs/accounts.md) | Where to find Mettakin |
 | [AGENTS.md](AGENTS.md) | What's specific to AI contributors |
 
 ## Run it
 
-With [Podman](https://podman.io):
+With [Podman](https://podman.io) and [podman-compose](https://github.com/containers/podman-compose) 1.3 or newer:
 
 ```sh
 cp .env.example .env
 podman compose up
-podman compose run --rm web python manage.py test
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. Before you open a pull request, run the tests and the style check in a second terminal:
+
+```sh
+podman compose run --rm web python manage.py test
+podman compose run --rm web sh -c "ruff check . && ruff format --check ."
+```
+
+Changed a model? Run `podman compose run --rm web python manage.py makemigrations`, then restart.
 
 ## Join
 
-Take a question from [open questions](docs/open-questions.md), or open an issue with your own idea.
+With code or without it, start with [contributing](CONTRIBUTING.md).
 
 ## License
 

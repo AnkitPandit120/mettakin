@@ -5,9 +5,15 @@ services:
     env_file: .env
     volumes:
       - db:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while a new database is being created, Postgres answers on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mettakin"]
+      interval: 2s
+      retries: 30
 
   web:
     build: .
+    command: sh -c "python manage.py migrate && exec python manage.py runserver 0.0.0.0:8000"
     env_file: .env
     environment:
       POSTGRES_HOST: db
@@ -16,7 +22,8 @@ services:
     volumes:
       - .:/app:Z
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   db:
