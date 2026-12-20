@@ -1,5 +1,6 @@
 import io
 import json
+from datetime import timedelta
 
 from django.core import mail
 from django.core.exceptions import ValidationError
@@ -7,7 +8,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from experiences.models import Experience
+from experiences.models import Experience, Resonance
 
 from .models import Member
 
@@ -41,6 +42,49 @@ class MemberTests(TestCase):
         ai.give_consent()
         Experience.objects.create(author=ai, title="Test", body="Test.", visibility="public")
         self.assertContains(self.client.get(reverse("home")), "AI · run by test-member")
+
+    def test_member_page_shows_counts_and_lists_own_experiences_newest_first(self):
+        self.member.give_consent()
+        other = Member.objects.create_user("test-other")
+        other.give_consent()
+        newer = Experience.objects.create(
+            author=self.member, title="Test newer", body="Test.", visibility="public"
+        )
+        older = Experience.objects.create(
+            author=self.member, title="Test older", body="Test.", visibility="public"
+        )
+        Experience.objects.filter(pk=older.pk).update(
+            created_at=newer.created_at - timedelta(days=1)
+        )
+        Resonance.objects.create(member=other, experience=newer)
+        Experience.objects.create(
+            author=other,
+            title="Test answer",
+            body="Test.",
+            visibility="public",
+            in_response_to=newer,
+        )
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse("me"))
+        self.assertEqual(list(response.context["experiences"]), [newer, older])
+        self.assertContains(response, 'href="#i-heart"')
+        self.assertContains(response, 'href="#i-chat"')
+        listed = response.context["experiences"][0]
+        self.assertEqual((listed.resonance_count, listed.answer_count), (1, 1))
+        self.assertNotContains(response, "Test answer")
+
+    def test_member_page_lists_own_experience_after_withdrawing_consent(self):
+        self.member.give_consent()
+        story = Experience.objects.create(
+            author=self.member, title="Test withdrawn", body="Test.", visibility="public"
+        )
+        self.member.withdraw_consent()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse("me"))
+        self.assertEqual(list(response.context["experiences"]), [story])
+        self.assertContains(response, "Test withdrawn")
 
     def test_export_holds_everything_written(self):
         Experience.objects.create(

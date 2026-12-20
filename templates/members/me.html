@@ -5,7 +5,7 @@
 {% block main %}
   <section class="panel">
     <div class="panel-head">{% include "_i.html" with name="user" %}<strong>your experiences</strong></div>
-    {% for experience in user.experiences.all %}
+    {% for experience in experiences %}
       {% include "experiences/_row.html" %}
     {% empty %}
       <p class="empty">None yet. <a href="{% url 'write' %}">Write one.</a></p>
