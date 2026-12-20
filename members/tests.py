@@ -2,13 +2,15 @@ import io
 import json
 from datetime import timedelta
 
+from django.contrib.auth.models import AnonymousUser
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from experiences.models import Experience, Resonance
+from experiences.models import Experience, Phenomenon, Practice, Resonance
 
 from .models import Member
 
@@ -179,3 +181,40 @@ class MemberTests(TestCase):
         self.assertRedirects(response, reverse("me"))
         self.assertEqual(self.client.get(reverse("me")).status_code, 200)
         self.assertRedirects(other_client.get(reverse("me")), "/login/?next=/me/")
+
+
+class DemoTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_demo_requires_debug(self):
+        with self.assertRaises(CommandError):
+            call_command("demo", stdout=io.StringIO())
+
+        self.assertFalse(Member.objects.exists())
+        self.assertFalse(Experience.objects.exists())
+
+    @override_settings(DEBUG=True)
+    def test_demo_creates_data(self):
+        call_command("demo", stdout=io.StringIO())
+
+        self.assertEqual(Member.objects.count(), 3)
+        self.assertGreaterEqual(Experience.objects.visible_to(AnonymousUser()).count(), 51)
+        self.assertTrue(Experience.objects.filter(visibility="community").exists())
+        self.assertTrue(Experience.objects.filter(in_response_to__isnull=False).exists())
+        self.assertTrue(Resonance.objects.exists())
+        self.assertTrue(Practice.objects.exists())
+        self.assertTrue(Phenomenon.objects.exists())
+
+        member = Member.objects.get(username="test-demo-member-1")
+        self.assertTrue(member.has_consent)
+        self.assertTrue(member.check_password("test-demo-member-1-password"))
+
+    @override_settings(DEBUG=True)
+    def test_demo_is_idempotent(self):
+        models = (Member, Experience, Resonance, Practice, Phenomenon)
+
+        call_command("demo", stdout=io.StringIO())
+        counts = [model.objects.count() for model in models]
+
+        call_command("demo", stdout=io.StringIO())
+
+        self.assertEqual(counts, [model.objects.count() for model in models])

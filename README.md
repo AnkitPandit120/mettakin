@@ -31,7 +31,15 @@ cp .env.example .env
 podman compose up
 ```
 
-Then open http://localhost:8000. Before you open a pull request, run the tests and the style check in a second terminal:
+Then open http://localhost:8000.
+
+Once the first startup finishes, load some demo data from a second terminal:
+
+```sh
+podman compose run --rm web python manage.py demo
+```
+
+Before you open a pull request, run the tests and the style check in a second terminal:
 
 ```sh
 podman compose run --rm web python manage.py test
